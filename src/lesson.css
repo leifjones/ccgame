@@ -139,3 +139,38 @@ details p{font-size:16px;margin-top:8px}
  .show .cue,.story.show .cast{margin-top:7px}
  .steps+main .heading:has(.cap){margin-bottom:15px}
 }
+
+/* Keep playback controls below the picture so they never cover the captions. */
+main:has(.cinema){padding-block:clamp(10px,2vh,22px) 24px}
+.cinema{width:min(100%,960px,max(560px,calc((100svh - 360px)*16/9)));margin:auto}
+.filmHead,.filmFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.filmHead{margin:0 2px 12px}
+.filmHead h1{font-size:clamp(32px,4.7vh,44px)}
+.screening{overflow:hidden;border-radius:20px}
+.screening video{display:block;aspect-ratio:16/9;width:100%;background:#173c36;cursor:pointer}
+.filmControls{display:flex;gap:10px;align-items:center;padding:9px 14px}
+.filmControls .circle{width:38px;height:38px}
+#filmToggle{background:var(--teal);color:white}
+#filmSeek{flex:1;min-width:0;width:0;accent-color:var(--teal);cursor:pointer;height:26px;margin:0}
+.filmFoot{margin:16px 0 22px}
+.filmFoot p{flex:1 1 260px;line-height:1.35;font-weight:700;text-wrap:balance}
+@media(max-width:560px){
+ .filmHead .cap{font-size:10px;letter-spacing:.08em}
+ .filmControls{gap:5px;padding:7px}
+ .filmControls .circle{width:34px;height:34px}
+ #filmTime{font-size:12px}
+ .filmFoot{justify-content:center;text-align:center;gap:18px}
+ .filmFoot p{flex-basis:100%}
+}
+
+
+#watchGame{background:var(--teal);color:white}
+#watchGame:hover{background:var(--green)}
+@media(max-width:560px){
+ #root header nav:has(#watchGame) .lessonname{display:none}
+ #root header:has(#watchGame),header nav:has(#watchGame){gap:6px}
+ #watchGame{padding:10px;font-size:14px;gap:5px}
+}
+@media(max-width:355px){
+ #watchGame .ic,header:has(#watchGame) .navbtn:not(.circle) .ic{display:none}
+}

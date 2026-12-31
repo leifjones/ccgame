@@ -1,6 +1,6 @@
 # Our Little Classroom
 
-A private, offline teaching game about purity of heart. The player leads five children through Lesson 1 of *Teaching Children’s Classes, Grade 1* (Ruhi Institute, Book 3, pp. 69–72 and Drawing 1). The other 23 library entries offer discussion prompts and song links.
+An offline teaching game about purity of heart. The player leads five children through Lesson 1 of *Teaching Children’s Classes, Grade 1* (Ruhi Institute, Book 3, pp. 69–72 and Drawing 1). The other 23 library entries offer discussion prompts and song links.
 
 ## Play
 
@@ -10,7 +10,9 @@ Choose **Start Lesson 1**. Tap a spot on the mirror to hear a child’s idea. Af
 
 During the story, five children move the paper props. No character represents ‘Abdu’l-Bahá. The buttons below the stage work at any point in the narration.
 
-**Sharing** follows the classroom game on page 71. Watch the group make space, then choose **Your turn**. Drag a child or tap a child and a place. With a keyboard, choose a child with Tab and Enter, move the target with the arrow keys and press Enter to place them. All ten feet must fit. The mat puzzle, Pearl Pairs and Rain Garden are separate bonus games.
+**Sharing** follows the classroom game on page 71. Choose **Watch the game** on the first lesson screen or open **Game** after the story. The 56-second captioned video shows the teacher laying out the challenge and five children finding space inside a car tire. For a class without a tire, the teacher suggests a small mat or towel. The dialogue and animation are original, with locally synthesized voices. To watch separately, use [the MP4](media/sharing.mp4) or open the game with `#sharing` at the end of its URL.
+
+Choose **Play Sharing** to try it. **Watch video** reopens the movie, and **Quick demo** shows one way to arrange the five friends. Drag a child or tap a child and a place. With a keyboard, choose a child with Tab and Enter, move the target with the arrow keys and press Enter to place them. All ten feet must fit. The mat puzzle, Pearl Pairs and Rain Garden are separate bonus games.
 
 Coloring comes after Sharing and has no narration. Pin a picture to the class wall and finish with a closing prayer. Progress and drawings are saved in the current browser when storage is available.
 

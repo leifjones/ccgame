@@ -14,7 +14,7 @@ list:'M4 5h1v1H4z M4 11h1v1H4z M4 17h1v1H4z M10 5.5h10M10 11.5h10M10 17.5h10',
 key:'M13 9a5 5 0 1 1 2 2L5 21H2v-4h3v-3h3z M18 6h.1',
 heart:'M12 21S2 14 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 6-10 13-10 13Z',
 home:'M3 10l9-8 9 8v11h-6v-7H9v7H3z',
-check:'M4 12l5 5L20 6',play:'M7 4l13 8L7 20z',pause:'M8 5v14M16 5v14',
+check:'M4 12l5 5L20 6',expand:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',play:'M7 4l13 8L7 20z',pause:'M8 5v14M16 5v14',
 replay:'M5 7a9 9 0 1 1-2 9M5 2v6h6',
 music:'M9 17V6l12-3v12M9 10l12-3M9 18a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0M21 15a3.5 2.5 0 1 1-7 0 3.5 2.5 0 1 1 7 0',
 pen:'M4 15 16 3q1-1 2 0l3 3q1 1 0 2L9 20l-6 1zM13 6l5 5M4 15l5 5',
@@ -47,24 +47,26 @@ function reset(){if(modal.open)modal.close();stopExtra();stopExtra=()=>{};silenc
 function render(body,part=0){
  reset();current=part;
  if(part){save.progress=part;persist()}
- const stages=['Virtue','Prayer','Song','Quotation','Story','Sharing','Coloring','Closing'];
+ const stages=['Virtue','Prayer','Song','Quotation','Story','Game','Coloring','Closing'];
  const icons=['star','book','music','book','heart','pad','pen','heart'];
  const steps=stages.map((s,i)=>`<button class="step ${part===i+1?'active':''}" aria-label="${s}" onclick="openPart(${i+1})" ${part===i+1?'aria-current="step"':''}>${I(icons[i])}<span>${s}</span></button>`).join('<i class="dotline"></i>');
- root.innerHTML=`<header>${B(part?'Class menu':'Main menu','goHome()','navbtn',part?'home':'back')}<nav>${part?'<b class="subtle lessonname">Purity of heart</b>':''}${volumeBtn()}</nav></header>${part?'<nav class="steps" aria-label="Lesson steps">'+steps+'</nav>':''}<main class="enter">${body}</main>`;
+ root.innerHTML=`<header>${B(part?'Class menu':'Main menu','goHome()','navbtn',part?'home':'back')}<nav>${part?'<b class="subtle lessonname">Purity of heart</b>':''}${part===1?B('Watch the game','circleGame(true)','mini','play','','watchGame'):''}${volumeBtn()}</nav></header>${part?'<nav class="steps" aria-label="Lesson steps">'+steps+'</nav>':''}<main class="enter">${body}</main>`;
 }
 function head(title,sub='',label=''){return `<div class="heading">${label?'<div class="cap">'+label+'</div>':''}<h1>${title}</h1>${sub?'<p>'+sub+'</p>':''}</div>`}
 function popup(body){modal.innerHTML=C('close','modal.close()','Close','','x')+'<div class="pane">'+body+'</div>';modal.showModal()}
 modal.addEventListener('click',e=>{if(e.target===modal){let r=modal.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)modal.close()}});
 function goHome(){
  if(!current)return home();
+ const movie=$('sharingFilm'),watching=movie&&!movie.paused;
+ if(watching)movie.pause();
  let active=run&&!run.done&&!run.paused, music=!song.paused;
  if(active)toggleRead();if(music)toggleSong();
  popup(`<h2>Take a break?</h2><p>You can come back to this part from the main menu. Your drawings will stay in the classroom.</p><div class="endrow">${B('Stay in class','modal.close()','outline')+B('Main menu','leave()','filled','home')}</div>`);
- modal.onclose=()=>{modal.onclose=null;if(active&&run?.paused)toggleRead();if(music&&$('lyrics'))toggleSong()}
+ modal.onclose=()=>{modal.onclose=null;if(active&&run?.paused)toggleRead();if(music&&$('lyrics'))toggleSong();if(watching&&movie.isConnected)movie.play().catch(()=>{})}
 }
 function leave(){modal.onclose=null;home()}
 function volumeBtn(){return C(save.muted?'mute':'volume','mute()','Turn sound '+(save.muted?'on':'off'),'sound','navbtn')}
-function mute(){save.muted=!save.muted;voice.muted=song.muted=save.muted;if($('sound'))$('sound').outerHTML=volumeBtn();persist();if(run?.native&&!run.done){let was=run.paused;run.paused=false;playLine();if(was)toggleRead()}}
+function mute(){save.muted=!save.muted;voice.muted=song.muted=save.muted;if($('sharingFilm'))$('sharingFilm').muted=save.muted;if($('sound'))$('sound').outerHTML=volumeBtn();persist();if(run?.native&&!run.done){let was=run.paused;run.paused=false;playLine();if(was)toggleRead()}}
 const dust=()=>Array.from({length:18},(_,i)=>`<i class="sunspot" style="--t:${(i*23%71)+10}%;--x:${(i*19%78)+13}%;--d:-${i*1.32}s"></i>`).join('');
 function home(){
  reset();current=0;
@@ -129,7 +131,7 @@ function catalog(){
  '<p class="subtle">Based on the Ruhi Institute’s <i>Teaching Children’s Classes, Grade 1</i>, Book 3, Lesson 1, pp. 69–72 and Drawing 1. The class chant uses the words and chords of “My First Counsel” from the book. The children’s comments, discussion questions, puppet theater and bonus games were added for this classroom.</p>')
 }
 function preview(i){
- popup(`<div class="cap">Lesson ${i+1} · ${i?'Discussion preview':'Ready to teach'}</div><h2 style="margin-top:12px">${lessons[i][0]}</h2><p>Ask the class</p><blockquote class="verse">${lessons[i][1]}</blockquote><p>${recordingLink(i)}</p>${!i?`<div class="endrow">${save.progress?B('Resume','resumeLesson()','filled'):''}${B(save.progress?'Start over':'Start Lesson 1','begin()','action','','go')}</div>`:'<p class="subtle">The full class in this edition is Lesson 1.</p>'}`)
+ popup(`<div class="cap">Lesson ${i+1} · ${i?'Discussion preview':'Ready to teach'}</div><h2 style="margin-top:12px">${lessons[i][0]}</h2><p>Ask the class</p><blockquote class="verse">${lessons[i][1]}</blockquote><p>${recordingLink(i)}</p>${!i?`<div class="endrow">${B('Watch the game','circleGame(false)','mini','play')}${save.progress?B('Resume','resumeLesson()','filled'):''}${B(save.progress?'Start over':'Start Lesson 1','begin()','action','','go')}</div>`:'<p class="subtle">The full class in this edition is Lesson 1.</p>'}`)
 }
 
 function book(inClass,add=false){

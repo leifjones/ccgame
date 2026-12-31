@@ -5,7 +5,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent
-MEDIA = {'mp3': 'audio/mpeg', 'ttf': 'font/ttf', 'webp': 'image/webp', 'png': 'image/png'}
+MEDIA = {'mp4': 'video/mp4', 'mp3': 'audio/mpeg', 'ttf': 'font/ttf', 'webp': 'image/webp', 'png': 'image/png'}
 
 
 def embed(match):
@@ -24,7 +24,7 @@ def build():
     page = (ROOT / 'index.html').read_text(encoding='utf8')
     page = re.sub(r'<link rel="stylesheet" href="([^"]+)">', wrap('style'), page)
     page = re.sub(r'<script src="([^"]+)"></script>', wrap('script'), page)
-    return re.sub(r'(?:\.\./)?(media/[\w.-]+\.(?:mp3|webp|png|ttf))', embed, page)
+    return re.sub(r'(?:\.\./)?(media/[\w.-]+\.(?:mp4|mp3|webp|png|ttf))', embed, page)
 
 
 if __name__ == '__main__':

@@ -65,7 +65,7 @@ function storyTime(){
  <div class="cue center"><button id="cue" class="mini"></button></div></div>
  <div class="panel pane script"><div class="speaker" id="who"></div><p id="storyline" class="storyline" aria-live="polite"></p>${playbar(true)}
  <div class="row"><label for="speed" class="subtle">Reading speed</label><select id="speed" onchange="changeSpeed(+this.value)"><option value=".85">0.85×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div>
- ${B('Play Sharing','circleGame(true)','action','pad','go','forward')}</div></div>`,5);
+ ${B('Watch the game','circleGame(true)','action','play','go','forward')}</div></div>`,5);
  const stage=$('stage'),cup=$('waterFill');
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  let timer,phase='',cue=0;
@@ -117,13 +117,11 @@ function storyTime(){
   }
   setCue([0,1,0,2,2,1,2,0,3,3,4,4,2,0,2][i]);
   if([1,4,12,14].includes(i))move(cue);
-  $('forward').hidden=true;
   $('storyline').textContent=t;
   $('storyline').className='storyline'+(k<0?'':' child');
   $('who').innerHTML=k<0?I('book')+'You · Teacher':av(k)+kids[k];
   highlightChild(k);
  },()=>{
-  $('forward').hidden=false;
   $('who').innerHTML=star()+'The end';
   $('storyline').textContent='What did the lady hope her heart would be filled with? How was the glass like a pure heart?';
   highlightChild(-1);setCue(2);move(2);

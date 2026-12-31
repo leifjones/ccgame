@@ -4,7 +4,91 @@
 const startPlaces=[[63,120],[537,120],[537,370],[63,370],[63,245]];
 const demoPlaces=[[300,134],[401,209],[363,325],[237,325],[199,209]];
 const fitsTire=([x,y])=>[-1,1].every(side=>Math.hypot(x+side*16-300,y-240)+15<=153);
+const sharingFilmURL='media/sharing.mp4';
+const sharingPoster='media/sharing.webp';
+
 function circleGame(inClass){
+ render(`<section class="cinema" aria-labelledby="filmTitle">
+  <div class="filmHead"><h1 id="filmTitle">Sharing</h1><div class="cap">Book 3 · Lesson 1 · p. 71</div></div>
+  <div class="screening panel">
+   <video id="sharingFilm" aria-label="The teacher and five children play Sharing, with captions" playsinline preload="metadata"></video>
+   <div class="filmControls">
+    ${C('play','','Play video','filmToggle')}
+    ${C('replay','','Replay video','filmReplay')}
+    <input id="filmSeek" type="range" aria-label="Video position" min="0" max="1" step="0.1" value="0" disabled>
+    <span id="filmTime" class="tracklabel"></span>
+    ${C('expand','','Full screen','filmExpand')}
+   </div>
+  </div>
+  <div class="filmFoot">
+   <p id="filmPrompt" role="status">How many children can stand inside the tire together?</p>
+   ${B('Play Sharing','sharingBoard('+inClass+')','action','pad','go','tryIt')}
+  </div>
+  ${inClass?'':'<div class="row center">'+backToGames()+'</div>'}
+ </section>`,inClass?6:0);
+ const movie=$('sharingFilm'),toggle=$('filmToggle'),seek=$('filmSeek'),expand=$('filmExpand');
+ const prompt=$('filmPrompt'),time=$('filmTime'),replay=$('filmReplay');
+ const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+ const question=prompt.textContent;
+ movie.poster=sharingPoster;
+ movie.muted=save.muted;
+ function updateButton(){
+  const label=movie.ended?'Replay video':movie.paused?'Play video':'Pause video';
+  toggle.setAttribute('aria-label',label);
+  toggle.title=label;
+  toggle.innerHTML=I(movie.ended?'replay':movie.paused?'play':'pause');
+ }
+ function progress(){
+  if(!Number.isFinite(movie.duration))return;
+  seek.disabled=false;
+  seek.max=movie.duration;
+  seek.value=movie.currentTime;
+  time.textContent=clock(movie.currentTime)+' / '+clock(movie.duration);
+  seek.setAttribute('aria-valuetext',time.textContent);
+ }
+ function play(){
+  movie.play().catch(()=>{
+   if(movie.isConnected&&!movie.error&&movie.paused)prompt.textContent='Press play to watch the class try Sharing.';
+  });
+ }
+ movie.onplay=()=>{updateButton();prompt.textContent=question};
+ movie.onpause=updateButton;
+ movie.onended=()=>{
+  updateButton();
+  prompt.textContent='Your turn! Can you make room for all five friends?';
+ };
+ movie.onerror=()=>{
+  prompt.textContent='The video could not load. Choose Play Sharing to try the game or watch the quick demo.';
+  toggle.disabled=replay.disabled=seek.disabled=true;
+ };
+ movie.onvolumechange=()=>{
+  if(save.muted===movie.muted)return;
+  mute();
+ };
+ movie.ontimeupdate=movie.onloadedmetadata=progress;
+ toggle.onclick=()=>movie.paused?play():movie.pause();
+ movie.onclick=()=>{if(!movie.controls)toggle.click()};
+ replay.onclick=()=>{movie.currentTime=0;play()};
+ seek.oninput=()=>{movie.currentTime=+seek.value};
+ expand.hidden=!((movie.requestFullscreen&&document.fullscreenEnabled)||movie.webkitEnterFullscreen);
+ expand.onclick=async()=>{
+  try{
+   if(movie.requestFullscreen&&document.fullscreenEnabled)await movie.requestFullscreen();
+   else movie.webkitEnterFullscreen();
+  }catch{prompt.textContent='Full screen is unavailable here. You can keep watching here.'}
+ };
+ movie.onfullscreenchange=()=>{movie.controls=document.fullscreenElement===movie};
+ stopExtra=()=>{
+  movie.onerror=movie.onvolumechange=movie.onpause=null;
+  movie.pause();
+  movie.removeAttribute('src');
+  movie.load();
+ };
+ movie.src=sharingFilmURL;
+ play();
+}
+
+function sharingBoard(inClass){
  const people=kids.map((n,k)=>`<button data-player="${k}" class="pupil" style="--shirt:${faces[k]}" aria-label="${n}">
   <span class="torso"><i></i><i></i></span>${av(k)}<span class="shoes"></span></button>`).join('');
  render(head('Sharing','How many children can stand inside one tire at the same time?','Book 3 · Lesson 1')+
@@ -24,7 +108,7 @@ function circleGame(inClass){
  <div class="cap" id="modeLabel"></div>
  <h2 id="countFit"></h2>
  <p class="prompt" id="hintText" role="status"></p>
- <div class="row">${B('Your turn','', 'filled','play','','tryIt')+B('Watch again','','mini','replay','','showIt')}</div>
+ <div class="row">${B('Your turn','', 'filled','play','','tryIt')+B('Quick demo','','mini','replay','','showIt')+B('Watch video','circleGame('+inClass+')','mini','play')}</div>
  <p id="moveHelp" class="subtle"></p>
  <details><summary>Try it with your class</summary><p>Lay a tire flat or put down a small mat or towel. Invite the children to work out how to stand together in the space. Let them try different ideas and notice who makes room for a friend.</p></details>
  </div></div><div class="endrow">${inClass?B('Color together','art()','action','pen','go','toColor'):backToGames()}</div>`,inClass?6:0);
@@ -134,5 +218,5 @@ function circleGame(inClass){
  field.onclick=e=>{if(!e.target.closest('button'))place(at(e))};
  $('tryIt').onclick=()=>{restart(false);players[0].focus({preventScroll:true})};
  $('showIt').onclick=()=>restart(true);
- restart(true);
+ restart(false);
 }

@@ -19,6 +19,13 @@
 <script src="src/theater.js"></script>
 <script src="src/sharing.js"></script>
 <script src="src/bonus.js"></script>
-<script>home();</script>
+<script>
+function openClassroom(){
+ if(location.hash==='#sharing')circleGame(false);
+ else home();
+}
+window.addEventListener('hashchange',openClassroom);
+openClassroom();
+</script>
 </body>
 </html>
